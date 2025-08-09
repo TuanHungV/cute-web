@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chọn: Có hay Không</title>
+  <style>
+    :root{
+      --yes:#ff8fab;
+      --no:#f87171;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:'Comic Sans MS', cursive, sans-serif;
+    }
+    body{
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg, #ffe6f0, #ffccf9);
+      color:#fff;
+      transition:background 0.6s ease;
+    }
+    body.celebrate{
+      background:linear-gradient(135deg, #ffecd2, #fcb69f);
+    }
+    .card{
+      width:min(720px,92%);
+      background:rgba(255,255,255,0.2);
+      border-radius:16px;
+      padding:36px;
+      box-shadow:0 10px 40px rgba(0,0,0,0.2);
+      text-align:center;
+      backdrop-filter:blur(10px);
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:28px;
+      color:#ff4d6d;
+    }
+    .play-area{
+      position:relative;
+      height:260px;
+      border-radius:12px;
+      background:rgba(255,255,255,0.15);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .btn{
+      appearance:none;
+      border:0;
+      padding:14px 22px;
+      border-radius:12px;
+      font-weight:600;
+      font-size:18px;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,0.2);
+      transition:transform .15s ease,box-shadow .15s ease;
+    }
+    .btn:active{
+      transform:scale(.98);
+    }
+    .yes{
+      background:var(--yes);
+      color:white;
+    }
+    .no{
+      position:absolute;
+      background:var(--no);
+      color:white;
+    }
+    /* confetti */
+    .confetti-piece{
+      position:absolute;
+      will-change:transform,opacity;
+      pointer-events:none;
+    }
+    @keyframes fall {
+      0%{transform:translateY(-10vh) rotate(0);opacity:1}
+      100%{transform:translateY(120vh) rotate(720deg);opacity:0}
+    }
+    /* celebration text */
+    .celebration{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      pointer-events:none;
+    }
+    .celebration__text{
+      font-size:44px;
+      font-weight:800;
+      color:#fff;
+      text-shadow:0 4px 20px rgba(255,105,180,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Bạn có muốn làm bạn với tui hông? 💖</h1>
+    <div class="play-area" id="playArea">
+      <button class="btn yes" id="btnYes">Cóaaa 💕</button>
+      <button class="btn no" id="btnNo" style="left:40%;top:40%">Khonggg 😝</button>
+
+      <div class="celebration" id="celebration" style="display:none">
+        <div class="celebration__text" id="celeText">YAY! 🎉</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btnNo = document.getElementById('btnNo');
+    const btnYes = document.getElementById('btnYes');
+    const playArea = document.getElementById('playArea');
+    const celebration = document.getElementById('celebration');
+
+    btnYes.addEventListener('click', () => {
+      document.body.classList.add('celebrate');
+      celebrate();
+    });
+
+    btnNo.addEventListener('mouseenter', moveNo);
+    btnNo.addEventListener('click', moveNo);
+    btnNo.addEventListener('touchstart', (e)=>{ e.preventDefault(); moveNo(); }, {passive:false});
+
+    function moveNo(){
+      const areaRect = playArea.getBoundingClientRect();
+      const btnRect = btnNo.getBoundingClientRect();
+      const maxLeft = Math.max(8, areaRect.width - btnRect.width - 8);
+      const maxTop = Math.max(8, areaRect.height - btnRect.height - 8);
+      const left = Math.floor(Math.random() * maxLeft);
+      const top = Math.floor(Math.random() * maxTop);
+      btnNo.style.transition = 'transform .18s ease, left .25s ease, top .25s ease';
+      btnNo.style.transform = 'scale(1.08)';
+      btnNo.style.left = left + 'px';
+      btnNo.style.top = top + 'px';
+      clearTimeout(btnNo._resetTimer);
+      btnNo._resetTimer = setTimeout(()=>{ btnNo.style.transform = 'scale(1)'; }, 260);
+    }
+
+    function celebrate(){
+      celebration.style.display = 'grid';
+      const colors = ['#ff8fab','#ffb3c6','#ffc6ff','#caffbf','#fdffb6','#9bf6ff','#a0c4ff'];
+      const pieces = 80;
+      const areaRect = playArea.getBoundingClientRect();
+
+      for(let i=0;i<pieces;i++){
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        const size = Math.random()*10 + 6;
+        el.style.width = size+'px';
+        el.style.height = (size*0.6)+'px';
+        el.style.left = Math.random()*areaRect.width + 'px';
+        el.style.top = (-Math.random()*40 - 10) + 'px';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.opacity = 0.95;
+        el.style.borderRadius = (Math.random()>0.5? '2px' : '50%');
+        const delay = Math.random()*0.3;
+        const duration = 2 + Math.random()*2.5;
+        el.style.animation = `fall ${duration}s ${delay}s linear forwards`;
+        el.style.transform = `rotate(${Math.random()*360}deg)`;
+        playArea.appendChild(el);
+        setTimeout(()=>{ el.remove(); }, (duration+delay)*1000 + 300);
+      }
+      const text = document.getElementById('celeText');
+      text.style.opacity = 0; text.style.transform='translateY(12px) scale(.98)';
+      requestAnimationFrame(()=>{
+        text.style.transition = 'all .35s cubic-bezier(.2,.9,.2,1)';
+        text.style.opacity = 1; text.style.transform='translateY(0) scale(1)';
+      });
+      setTimeout(()=>{ celebration.style.display='none'; }, 4200);
+    }
+
+    function placeInitial(){
+      const areaRect = playArea.getBoundingClientRect();
+      const btnRect = btnNo.getBoundingClientRect();
+      btnNo.style.left = Math.max(8, (areaRect.width - btnRect.width)/2) + 'px';
+      btnNo.style.top = Math.max(8, (areaRect.height - btnRect.height)/2) + 'px';
+    }
+    window.addEventListener('resize', placeInitial);
+    window.addEventListener('load', placeInitial);
+  </script>
+</body>
+</html>
